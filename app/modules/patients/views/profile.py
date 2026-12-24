@@ -175,6 +175,7 @@ def profile_view(page: ft.Page, patient_id: int) -> ft.View:
                     _info_item("Notes", p.get("notes"))]),
         ],
         spacing=18,
+        scroll=ft.ScrollMode.AUTO,
     )
 
     # ---------- Tab 2: Cases ----------
@@ -226,6 +227,7 @@ def profile_view(page: ft.Page, patient_id: int) -> ft.View:
         case_rows or [_empty(ft.Icons.FOLDER_OPEN, "No cases yet.",
                              "Click  New Case  to open one.")],
         spacing=0,
+        scroll=ft.ScrollMode.AUTO,
     )
 
     # ---------- Tab 3: Timeline ----------
@@ -286,6 +288,7 @@ def profile_view(page: ft.Page, patient_id: int) -> ft.View:
                                   "Visits, cases and files appear here, "
                                   "newest first.")],
         spacing=0,
+        scroll=ft.ScrollMode.AUTO,
     )
 
     # ---------- Tab 4: Attachments ----------
@@ -354,6 +357,7 @@ def profile_view(page: ft.Page, patient_id: int) -> ft.View:
         attach_rows or [_empty(ft.Icons.ATTACH_FILE, "No attachments yet.",
                                "Upload lab reports, ECGs, scans or documents.")],
         spacing=0,
+        scroll=ft.ScrollMode.AUTO,
     )
 
     tabs = t.card(
@@ -378,8 +382,9 @@ def profile_view(page: ft.Page, patient_id: int) -> ft.View:
         expand=True,
     )
 
-    body = ft.Column([header, tabs], spacing=16, expand=True,
-                     scroll=ft.ScrollMode.AUTO)
+    # Not scrollable: ft.Tabs needs a bounded height and renders blank inside a
+    # scrolling column. The tabs card fills the space left; each tab scrolls.
+    body = ft.Column([header, tabs], spacing=16, expand=True)
     return shell(page, f"/patient/{patient_id}", body)
 
 

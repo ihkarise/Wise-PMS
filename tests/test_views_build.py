@@ -148,3 +148,36 @@ def test_settings_view_exposes_only_whitelisted_fields():
 if __name__ == "__main__":
     test_all_views_build()
     print("[PASS] all views build")
+
+
+def test_profile_tabs_have_bounded_height():
+    """ft.Tabs renders blank inside a scrolling ancestor (unbounded height).
+
+    The profile body must not scroll; each tab scrolls its own content instead,
+    so long histories stay reachable.
+    """
+    import flet as ft
+
+    from app.modules.patients.views.profile import profile_view
+
+    uid, pid, _, _ = _seed()
+    view = profile_view(_fake_page(uid), pid)
+
+    def path_to_tabs(control, trail=()):
+        if isinstance(control, ft.Tabs):
+            return trail, control
+        children = list(getattr(control, "controls", None) or [])
+        content = getattr(control, "content", None)
+        if isinstance(content, ft.Control):
+            children.append(content)
+        for child in children:
+            found = path_to_tabs(child, trail + (control,))
+            if found:
+                return found
+        return None
+
+    ancestors, tabs = path_to_tabs(view)
+    assert not [a for a in ancestors if getattr(a, "scroll", None)]
+    assert len(tabs.tabs) == 4
+    for tab in tabs.tabs:
+        assert tab.content.content.scroll == ft.ScrollMode.AUTO, tab.text
