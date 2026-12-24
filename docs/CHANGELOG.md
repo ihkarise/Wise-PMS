@@ -5,6 +5,12 @@ All notable changes to WiseOS Health / Wise PMS. Format loosely follows
 
 ## [Unreleased]
 
+### Fixed
+- **Patient profile tabs were blank.** Profile / Cases / Timeline /
+  Attachments did not render because `ft.Tabs` sat inside a scrolling column
+  and so had no height. The tabs card now fills the space below the patient
+  header and each tab scrolls on its own. No service, schema or golden change.
+
 ### Added
 - **Sprint 5 — RBAC administration surface (F3 / ADR-003), Milestone 5.**
   A minimum Administrator-only RBAC surface at `^/admin/roles$` (new
